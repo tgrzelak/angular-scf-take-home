@@ -1,0 +1,52 @@
+<div class="feature-container">
+  <header class="feature-header">
+    <div class="header-text">
+      <h2>Supplier Invoices</h2>
+      <p class="subtitle">Request early financing for APPROVED invoices</p>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="invoiceStore.resetDatabase()">
+        Reset Test Database
+      </button>
+    </div>
+  </header>
+
+  <!-- Error alert for financing requests -->
+  @if (invoiceStore.error()) {
+    <div class="alert alert-error" role="alert">
+      <div class="alert-content">
+        <span class="alert-icon">⚠</span>
+        <span class="alert-message">{{ invoiceStore.error() }}</span>
+      </div>
+      <button class="alert-close" (click)="onClearError()" aria-label="Dismiss alert">×</button>
+    </div>
+  }
+
+  <!-- Loading indicator -->
+  @if (invoiceStore.loading()) {
+    <div class="loading-overlay">
+      <div class="spinner"></div>
+      <p>Fetching invoices from repository...</p>
+    </div>
+  } @else {
+    <!-- Filter presentation component -->
+    <app-invoice-filter
+      [filter]="invoiceStore.filter()"
+      (filterChange)="onFilterChange($event)"
+    />
+
+    <!-- Invoice list presentation component -->
+    <app-invoice-list-ui
+      [invoices]="invoiceStore.filteredInvoices()"
+      [hasFinancingPermission]="!!authStore.supplierFinancingPermission()"
+      [requestingFinancingId]="invoiceStore.requestingFinancingId()"
+      (financeRequest)="onFinanceRequest($event)"
+    />
+  }
+
+  <!-- Screen reader announcer for filter changes -->
+  <div class="sr-only" aria-live="polite" id="filter-results-announcer">
+    Showing {{ invoiceStore.filteredInvoices().length }} invoices.
+  </div>
+</div>

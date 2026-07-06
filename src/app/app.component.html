@@ -1,0 +1,47 @@
+<div class="app-layout">
+  <!-- Navbar with logged-in user session info -->
+  <header class="app-navbar">
+    <div class="navbar-brand">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">Supply Chain Finance</span>
+    </div>
+    
+    <div class="user-session-panel">
+      @if (authStore.currentUser()) {
+        <div class="user-profile">
+          <div class="avatar">👤</div>
+          <div class="user-details">
+            <span class="user-name">{{ authStore.currentUser()?.username }}</span>
+            <span class="user-role">Role: Supplier</span>
+          </div>
+        </div>
+        
+        <div class="permission-control">
+          <span class="permission-label">Permission <code>supplier:financing</code>:</span>
+          <label class="switch-container">
+            <input 
+              type="checkbox" 
+              [checked]="!!authStore.supplierFinancingPermission()" 
+              (change)="authStore.togglePermission()"
+              id="permission-toggle"
+              aria-label="Toggle supplier financing permission"
+            />
+            <span class="switch-slider" aria-hidden="true"></span>
+          </label>
+          <span class="permission-status" [class.has-perm]="authStore.supplierFinancingPermission()" [class.no-perm]="!authStore.supplierFinancingPermission()">
+            {{ authStore.supplierFinancingPermission() ? 'ACTIVE' : 'INACTIVE' }}
+          </span>
+        </div>
+      }
+    </div>
+  </header>
+
+  <!-- Main application shell content -->
+  <main class="app-main-content">
+    <app-invoice-list-feature />
+  </main>
+  
+  <footer class="app-footer">
+    <p>&copy; 2026 Supply Chain Finance. All rights reserved. Evaluation project for Senior Angular Developer.</p>
+  </footer>
+</div>
