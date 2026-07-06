@@ -1,0 +1,91 @@
+<div class="table-responsive">
+  <table class="invoice-table" aria-describedby="table-caption">
+    <caption id="table-caption" class="sr-only">
+      List of supplier invoices with statuses and option to request early financing.
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Invoice Number</th>
+        <th scope="col">Buyer</th>
+        <th scope="col">Gross Amount</th>
+        <th scope="col">Due Date</th>
+        <th scope="col">Status</th>
+        <th scope="col">Financing Offer</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (invoice of invoices(); track invoice.id) {
+        <tr class="invoice-row" [class.row-requesting]="requestingFinancingId() === invoice.id">
+          <td class="col-number"><strong>{{ invoice.invoiceNumber }}</strong></td>
+          <td class="col-buyer">{{ invoice.buyerName }}</td>
+          <td class="col-amount">{{ formatMoney(invoice.amount) }} {{ invoice.currency }}</td>
+          <td class="col-date">{{ invoice.dueDate | date:'yyyy-MM-dd' }}</td>
+          <td>
+            <span class="status-badge" [attr.data-status]="invoice.status" role="status">
+              {{ invoice.status }}
+            </span>
+          </td>
+          <td class="col-offer">
+            @if (invoice.status === 'APPROVED' || invoice.status === 'FINANCING_REQUESTED') {
+              @if (invoice.financingOffer) {
+                <div class="offer-details">
+                  <div class="offer-netto" title="Net Amount to Payout">
+                    Net: <strong>{{ formatMoney(invoice.financingOffer.netAmount) }} {{ invoice.currency }}</strong>
+                  </div>
+                  <div class="offer-row">
+                    <span class="offer-rate" title="Discount rate">
+                      Discount: <strong>{{ formatDiscount(invoice.financingOffer.discountRate) }}</strong>
+                    </span>
+                    <span class="offer-expiry" title="Offer Expiration">
+                      Expires: {{ invoice.financingOffer.expiresAt | date:'yyyy-MM-dd HH:mm' }}
+                    </span>
+                  </div>
+                </div>
+              }
+            } @else {
+              <span class="no-offer">—</span>
+            }
+          </td>
+          <td class="col-actions">
+            @if (invoice.status === 'APPROVED') {
+              <div class="action-wrapper">
+                <!-- Using aria-disabled instead of [disabled] to allow keyboard tab focus and tooltip announcement by screen readers -->
+                <button
+                  class="btn-finance"
+                  [attr.aria-disabled]="!hasFinancingPermission() || requestingFinancingId() !== null ? 'true' : null"
+                  (click)="(!hasFinancingPermission() || requestingFinancingId() !== null) ? $event.preventDefault() : onFinance(invoice)"
+                  [attr.aria-label]="'Request financing for ' + invoice.invoiceNumber"
+                  [attr.aria-describedby]="!hasFinancingPermission() ? 'tooltip-' + invoice.id : null"
+                >
+                  @if (requestingFinancingId() === invoice.id) {
+                    <span class="spinner" aria-hidden="true"></span> Processing...
+                  } @else {
+                    Finance
+                  }
+                </button>
+                @if (!hasFinancingPermission()) {
+                  <span class="permission-tooltip" [id]="'tooltip-' + invoice.id" role="tooltip">
+                    Required permission: supplier:financing
+                  </span>
+                }
+              </div>
+            } @else if (invoice.status === 'FINANCING_REQUESTED') {
+              <span class="action-info state-requested" role="status">Requested...</span>
+            } @else if (invoice.status === 'FINANCED') {
+              <span class="action-info state-financed" role="status">Financed</span>
+            } @else {
+              <span class="action-info">—</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="empty-state">
+            No invoices found matching criteria.
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

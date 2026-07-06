@@ -1,0 +1,30 @@
+<div class="filter-container">
+  <div class="filter-group">
+    <label for="search-input" class="filter-label">Search</label>
+    <input
+      id="search-input"
+      type="text"
+      [value]="filter().search || ''"
+      (input)="onSearchChange($event)"
+      placeholder="Enter invoice number or buyer..."
+      class="filter-input"
+    />
+  </div>
+
+  <div class="filter-group">
+    <label for="status-select" class="filter-label">Status</label>
+    <div class="select-wrapper">
+      <select
+        id="status-select"
+        [value]="filter().status || 'ALL'"
+        (change)="onStatusChange($event)"
+        class="filter-select"
+      >
+        <option value="ALL">All statuses</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</div>
